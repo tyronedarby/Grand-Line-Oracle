@@ -1,3 +1,17 @@
+.theory-actions, .theory-votes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.theory-vote, .button.theory-vote { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 9px; min-height: 32px; border: 1px solid transparent; border-radius: 8px; background: var(--panel2); font-variant-numeric: tabular-nums; }
+.theory-vote.vote-up { color: var(--green); }
+.theory-vote.vote-down { color: var(--red); }
+.theory-vote[aria-pressed="true"], .theory-vote:hover:not(:disabled) { border-color: currentColor; }
+.theory-vote[aria-pressed="true"] .thumb-icon { fill: currentColor; }
+.theory-vote:disabled { cursor: default; }
+
+.wiki-hits a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; overflow-wrap: anywhere; }
+.wiki-hits a + a { border-top: 1px solid var(--line); }
+.wiki-hits a:hover, .wiki-hits a:focus-visible { color: var(--gold); }
+[data-wiki-results] { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-wiki-results] button { max-width: 100%; overflow-wrap: anywhere; }
+
 .prediction-answers { margin: 14px 0; padding: 0; border: 0; }
 .fields .prediction-answers label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .fields .prediction-answers input[type=radio] { flex: none; width: auto; margin: 0; accent-color: var(--gold); }

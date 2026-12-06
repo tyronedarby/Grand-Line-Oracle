@@ -25,7 +25,7 @@ class MemberPublishingTest extends TestCase
     {
         return [
             'title' => 'Will the lighthouse appear again?', 'summary' => 'Discuss the voyage.',
-            'category' => 'World lore', 'body' => 'The map shows a light on the coast.',
+            'category' => 'Lore', 'body' => 'The map shows a light on the coast.',
         ];
     }
 
@@ -72,6 +72,22 @@ class MemberPublishingTest extends TestCase
         $this->post('/logout');
         $this->get("/{$section}")->assertOk()->assertSeeText($entry->title);
         $this->get($entry->url())->assertOk()->assertSeeText($entry->body)->assertSeeText($user->username);
+    }
+
+    public function test_publishers_choose_from_the_same_categories_and_keep_their_selection_after_an_error(): void
+    {
+        $user = $this->signIn();
+        $page = $this->get('/theories/create')->assertOk()->assertSee('<select name="category" required>', false);
+        foreach (['Battle', 'Lore'] as $category) {
+            $page->assertSee('value="'.$category.'"', false);
+        }
+        $this->postJson('/theories', array_replace($this->fields(), ['category' => 'Unlisted topic']))
+            ->assertUnprocessable()->assertJsonValidationErrors('category');
+        $this->from('/theories/create')->post('/theories', ['category' => 'Battle'])->assertSessionHasErrors('title');
+        $this->get('/theories/create')->assertSee('value="Battle" selected', false);
+
+        $user->forceFill(['role' => 'administrator'])->save();
+        $this->get('/admin')->assertOk()->assertSee('<select name="category" required>', false);
     }
 
     public function test_invalid_market_details_do_not_publish_partial_entries(): void

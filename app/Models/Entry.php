@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Entry extends Model
 {
@@ -15,6 +16,15 @@ class Entry extends Model
         'crews' => ['⚑', 'Pirate Crews'],
     ];
 
+    public const PENDING_THEORY_STATUSES = ['Unconfirmed', 'Partially Confirmed'];
+
+    public const CATEGORIES = [
+        'Battle', 'Lore', 'Characters', 'Devil Fruits', 'Haki', 'Pirate Crews',
+        'World Government', 'Void Century', 'Ancient Kingdom', 'Ancient Weapons',
+        'Will of D.', 'One Piece Treasure', 'Final Saga', 'Upcoming Chapters',
+        'Chapter Analysis', 'Exploration', 'Navigation', 'Voyages', 'Other',
+    ];
+
     public const MEMBER_ENTRY_TYPES = [
         'theories' => 'theory',
         'predictions' => 'prediction',
@@ -22,9 +32,15 @@ class Entry extends Model
         'chapters' => 'chapter discussion',
     ];
 
-    protected $fillable = ['section', 'author_id', 'title', 'category', 'summary', 'body', 'status', 'is_public', 'spoiler_chapter', 'spoiler_episode', 'published_at'];
+    protected $fillable = ['section', 'author_id', 'title', 'category', 'summary', 'body', 'status', 'is_public', 'spoiler_chapter', 'spoiler_episode', 'published_at', 'wiki_page_id', 'wiki_page_title'];
 
     protected $casts = ['published_at' => 'datetime', 'is_public' => 'boolean'];
+
+    public function scopePublishedMemberTheories(Builder $query): void
+    {
+        $query->where('section', 'theories')->whereNotNull('author_id')
+            ->where('is_public', true)->where('published_at', '<=', now());
+    }
 
     public function scopeVisible(Builder $query, array $prefs): void
     {
@@ -43,7 +59,21 @@ class Entry extends Model
 
     public function scopeCards(Builder $query): void
     {
-        $query->with(['author', 'market' => fn ($m) => $m->withPool()])->withCount(['comments', 'voters']);
+        $query->with(['author', 'market' => fn ($m) => $m->withPool()])->withCount([
+            'comments',
+            'voters as upvotes_count' => fn ($votes) => $votes->where('theory_votes.direction', 1),
+            'voters as downvotes_count' => fn ($votes) => $votes->where('theory_votes.direction', -1),
+        ]);
+        if (auth()->check()) {
+            $query->addSelect(['viewer_vote' => DB::table('theory_votes')->select('direction')
+                ->whereColumn('entry_id', 'entries.id')->where('user_id', auth()->id())]);
+        }
+    }
+
+    public function scopeTopVoted(Builder $query): void
+    {
+        $query->orderByDesc(DB::table('theory_votes')->selectRaw('coalesce(sum(direction), 0)')
+            ->whereColumn('entry_id', 'entries.id'));
     }
 
     public function author()

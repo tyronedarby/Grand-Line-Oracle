@@ -11,10 +11,10 @@ class DevelopmentSeeder extends Seeder
     {
         abort_unless(app()->environment('local', 'testing'), 403);
         foreach ([
-            'theories' => ['A map hidden in the tides', 'World lore', 'Unconfirmed'],
+            'theories' => ['A map hidden in the tides', 'Lore', 'Unconfirmed'],
             'predictions' => ['Will the fictional voyage return to port?', 'Voyages', 'Public'],
             'mysteries' => ['The missing compass', 'Navigation', 'Unresolved'],
-            'chapters' => ['Reading circle discussion', 'Reading circle', 'Public'],
+            'chapters' => ['Reading circle discussion', 'Chapter Analysis', 'Public'],
             'crews' => ['The Lantern Crew', 'Exploration', 'Public'],
         ] as $section => [$title,$category,$status]) {
             $entry = Entry::firstOrCreate(['section' => $section, 'title' => $title], [

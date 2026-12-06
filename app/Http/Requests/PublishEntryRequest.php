@@ -27,7 +27,8 @@ class PublishEntryRequest extends FormRequest
         return [
             'section' => ['required', Rule::in(array_keys(Entry::SECTIONS))],
             'title' => 'required|string|max:180',
-            'category' => 'required|string|max:80',
+            'category' => ['required', 'string', Rule::in(Entry::CATEGORIES)],
+            'wiki_title' => ['nullable', 'string', 'max:255', 'not_regex:/[|\x00-\x1f\x7f]/u'],
             'summary' => 'required|string|max:500',
             'body' => 'required|string|max:20000',
             'spoiler_chapter' => $this->routeIs('admin.store') ? 'nullable|integer|min:1' : 'nullable|integer|between:1,100000',

@@ -3,6 +3,18 @@
     <h2>{{ $record->title }}</h2>
     @if($record->author)<p>By <a class="link" href="{{ route('profile',$record->author) }}">{{ $record->author->username }}</a> · {{ $record->published_at->toFormattedDateString() }}</p>@endif
     <p>{{ $record->summary }}</p><div class="prose">{{ $record->body }}</div>
+    @if($record->section === 'theories')<x-theory-votes :record="$record" />@endif
+    @can('administer')
+        @if($record->section === 'theories' && $record->author_id && in_array($record->status, \App\Models\Entry::PENDING_THEORY_STATUSES, true))
+            <x-confirm-theory :theory="$record" />
+        @endif
+    @endcan
+    @if($record->wiki_page_id)
+        <section><h3>Wiki source</h3>
+            <a class="link" href="{{ \App\Services\OnePieceWiki::articleUrl($record->wiki_page_id) }}" target="_blank" rel="noopener noreferrer">{{ $hideWikiTitle ? 'Read the cited One Piece Wiki article' : $record->wiki_page_title }} ↗</a>
+            <p class="tiny">Wiki articles may contain spoilers.</p>
+        </section>
+    @endif
     <x-entry-evidence :record="$record" />
     @if($market = $record->market)
         @php

@@ -40,7 +40,7 @@ class AccountTest extends TestCase
     {
         $user = $this->pirate();
         $this->actingAs($user)->post('/theories', [
-            'title' => 'A published idea', 'summary' => 'A short summary', 'body' => 'An escaped <b>clue</b>.', 'category' => 'General Lore',
+            'title' => 'A published idea', 'summary' => 'A short summary', 'body' => 'An escaped <b>clue</b>.', 'category' => 'Lore',
         ])->assertRedirect('/theories');
         $record = Entry::sole();
         $this->get($record->url())->assertSee('An escaped <b>clue</b>.')->assertDontSee('<b>clue</b>', false);

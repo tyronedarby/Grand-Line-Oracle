@@ -24,7 +24,7 @@ class BrowseController
                 'Mysteries explored' => $this->catalog->entries('mysteries')->count(),
             ],
             'predictions' => $open->cards()->addSelect(['participation' => PredictionEntry::selectRaw('count(*)')->join('markets', 'markets.id', '=', 'prediction_entries.market_id')->whereColumn('markets.entry_id', 'entries.id')])->orderByDesc('participation')->latest('published_at')->limit(3)->get(),
-            'theories' => $this->catalog->entries('theories')->cards()->orderByDesc('voters_count')->latest('published_at')->limit(3)->get(),
+            'theories' => $this->catalog->entries('theories')->cards()->topVoted()->latest('published_at')->limit(3)->get(),
             'pirates' => $this->catalog->rankings()->limit(5)->get(),
             'openMystery' => $this->catalog->entries('mysteries')->where('status', 'Unresolved')
                 ->withCount('comments')->orderByDesc('comments_count')->latest('published_at')->orderByDesc('id')->first(),
@@ -42,7 +42,7 @@ class BrowseController
         if ($sort === 'discussed') {
             $entries->orderByDesc('comments_count');
         } elseif ($sort === 'votes') {
-            $entries->orderByDesc('voters_count');
+            $entries->topVoted();
         } else {
             $sort = 'newest';
         }
@@ -77,7 +77,8 @@ class BrowseController
         }
         $related = $this->catalog->entries()->where('category', $record->category)
             ->where('section', '!=', $section)->latest('published_at')->orderByDesc('id')->limit(3)->get(['id', 'section', 'title']);
-        $data = compact('record', 'comments', 'history', 'related');
+        $hideWikiTitle = $this->catalog->preferences()['warnings'] ?? true;
+        $data = compact('record', 'comments', 'history', 'related', 'hideWikiTitle');
 
         return $request->header('X-Oracle-Dialog') === 'detail'
             ? response()->view('catalog.detail', $data)->header('Vary', 'X-Oracle-Dialog')

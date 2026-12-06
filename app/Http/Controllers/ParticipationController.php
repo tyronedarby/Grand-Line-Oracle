@@ -35,11 +35,11 @@ class ParticipationController
 
     public function save(Request $request, int $entry, string $action)
     {
-        $table = match ($action) {
-            'vote' => 'theory_votes','bookmark' => 'bookmarks','join' => 'crew_members',
-        };
+        if ($action === 'vote') {
+            return $this->vote($request, $entry);
+        }
+        $table = $action === 'join' ? 'crew_members' : 'bookmarks';
         $record = $this->catalog->find($action === 'join' ? 'crews' : 'theories', $entry);
-        abort_if($action === 'vote' && $record->author_id === $request->user()->id, 403);
         $key = ['user_id' => $request->user()->id, 'entry_id' => $record->id];
         if ($request->boolean('remove')) {
             DB::table($table)->where($key)->delete();
@@ -48,8 +48,27 @@ class ParticipationController
         }
 
         return back()->with('status', match ($action) {
-            'vote' => 'Vote saved.','bookmark' => 'Bookmarks updated.','join' => 'Crew membership updated.',
+            'bookmark' => 'Bookmarks updated.','join' => 'Crew membership updated.',
         });
+    }
+
+    private function vote(Request $request, int $entry)
+    {
+        $record = $this->catalog->find('theories', $entry);
+        abort_if($record->author_id === $request->user()->id, 403);
+
+        $data = $request->validate(['direction' => ['sometimes', 'required', 'string', Rule::in(['up', 'down'])]]);
+        $direction = ($data['direction'] ?? 'up') === 'up' ? 1 : -1;
+        $key = ['entry_id' => $entry, 'user_id' => $request->user()->id];
+        $votes = DB::table('theory_votes');
+        if ($request->boolean('remove')) {
+            $votes->where($key)->when(isset($data['direction']), fn ($query) => $query->where('direction', $direction))->delete();
+
+            return back()->with('status', 'Vote removed.');
+        }
+        $votes->upsert([$key + ['direction' => $direction]], ['user_id', 'entry_id'], ['direction']);
+
+        return back()->with('status', 'Vote saved.');
     }
 
     public function suggest(Request $request)

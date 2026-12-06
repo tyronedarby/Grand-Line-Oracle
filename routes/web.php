@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminAccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrowseController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\ParticipationController;
+use App\Http\Controllers\WikiController;
 use App\Models\Entry;
 use App\Models\EvidenceImage;
 use Illuminate\Http\Request;
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [BrowseController::class, 'home'])->name('home');
 Route::get('/leaderboard', [BrowseController::class, 'rankings'])->name('leaderboard');
 Route::get('/pirates/{user:username_key}', [BrowseController::class, 'profile'])->name('profile');
+Route::get('/wiki', WikiController::class)->middleware('throttle:45,1')->name('wiki');
 Route::get('/search', [BrowseController::class, 'search'])->name('search');
 Route::get('/preferences', [AccountController::class, 'settings'])->name('preferences');
 Route::post('/preferences', [AccountController::class, 'spoilers'])->name('preferences.save');
@@ -62,7 +65,11 @@ Route::middleware('auth')->group(function () {
     });
     Route::prefix('admin')->middleware('can:administer')->controller(AdminController::class)->group(function () {
         Route::get('/', 'index')->name('admin');
+        Route::get('/accounts', [AdminAccountController::class, 'index'])->name('admin.accounts');
+        Route::post('/accounts/{account}/status', [AdminAccountController::class, 'update'])
+            ->whereNumber('account')->name('admin.accounts.update');
         Route::post('/entries', 'store')->name('admin.store');
+        Route::post('/theories/{entry}/confirm', 'confirmTheory')->whereNumber('entry')->name('admin.theories.confirm');
         Route::post('/markets/{market}/lock', 'lock')->name('admin.lock');
         Route::post('/markets/{market}/settle', 'settle')->name('admin.settle');
     });

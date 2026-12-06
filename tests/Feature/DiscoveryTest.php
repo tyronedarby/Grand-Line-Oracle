@@ -42,6 +42,30 @@ class DiscoveryTest extends TestCase
         $this->get('/')->assertSeeText($hidden->title);
     }
 
+    public function test_theory_votes_can_be_switched_and_removed_and_rank_by_net_votes(): void
+    {
+        $theory = $this->entry('theories', 'The newest map', ['published_at' => now()]);
+        $neutral = $this->entry('theories', 'An older map');
+        $vote = route('entries.action', [$theory, 'vote']);
+
+        $this->get($theory->url())->assertOk()->assertSee('Upvote theory (0)')->assertSee('Downvote theory (0)');
+        $this->post($vote, ['direction' => 'down'])->assertRedirect('/login');
+        $member = app(\App\Services\RegisterAccount::class)->create([
+            'username' => 'MapReader', 'email' => 'reader@example.test', 'password' => 'find the oldest map',
+        ]);
+        $this->actingAs($member);
+        $this->post($vote, ['direction' => 'invalid'])->assertSessionHasErrors('direction');
+        $this->post($vote, ['direction' => 'up'])->assertRedirect();
+        $this->post($vote, ['direction' => 'down'])->assertRedirect();
+        $this->post($vote, ['direction' => 'down'])->assertRedirect();
+        $this->assertDatabaseCount('theory_votes', 1);
+        $this->get('/theories?sort=votes')->assertOk()->assertSeeInOrder([$neutral->title, $theory->title])
+            ->assertSee('Upvote theory (0)')->assertSee('Downvote theory (1)');
+        $this->get($theory->url(), ['X-Oracle-Dialog' => 'detail'])->assertSee('aria-label="Downvote theory (1)" aria-pressed="true"', false);
+        $this->post($vote, ['direction' => 'down', 'remove' => 1])->assertRedirect();
+        $this->assertDatabaseCount('theory_votes', 0);
+    }
+
     public function test_theory_sorting_combines_with_category_and_search(): void
     {
         $discussed = $this->entry('theories', 'Compass debate');

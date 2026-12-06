@@ -5,6 +5,7 @@
         @foreach(\App\Models\Entry::SECTIONS as $key=>[$icon,$label])
             <a href="{{ route('entries.index',$key) }}" @class(['active'=>request()->segment(1)===$key])><i>{{ $icon }}</i>{{ $label }}</a>
         @endforeach
+        <a href="{{ route('wiki') }}" @class(['active'=>request()->routeIs('wiki')])><i aria-hidden="true">⚓</i>One Piece Wiki</a>
         <a href="{{ route('leaderboard') }}" @class(['active'=>request()->routeIs('leaderboard')])><i>♜</i>Leaderboard</a>
         <a href="{{ auth()->check() ? route('bookmarks') : route('login',['return_to'=>'/bookmarks']) }}" @guest data-auth="prompt" @endguest><i>♧</i>Bookmarks</a>
         <a class="mobile-search" href="{{ route('search') }}"><i>⌕</i>Search</a>

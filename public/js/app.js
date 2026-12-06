@@ -1,6 +1,7 @@
 import { installAuth } from './auth.js';
 import { drawChart } from './charts.js';
 
+import { installWikiPickers } from './wiki.js';
 import { installSearch } from './search.js';
 
 const evidenceFields = document.querySelector('[data-evidence-sections]');
@@ -16,6 +17,7 @@ if (evidenceFields) {
 
 installAuth();
 installSearch();
+installWikiPickers();
 drawChart(document);
 const theme = document.querySelector('#theme');
 const sidebar = document.querySelector('#sidebar');

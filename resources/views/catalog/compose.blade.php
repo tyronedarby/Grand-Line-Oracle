@@ -19,7 +19,7 @@
     <form class="card fields" method="post" enctype="multipart/form-data" action="{{ route($section.'.publish') }}">
         @csrf
         <label>{{ $titleLabel }}<input name="title" value="{{ old('title') }}" maxlength="180" required></label>
-        <label>Category<input name="category" value="{{ old('category') }}" maxlength="80" required></label>
+        <x-category-select />
         <label>Summary<textarea name="summary" maxlength="500" required>{{ old('summary') }}</textarea></label>
         <label>{{ $bodyLabel }}<textarea name="body" rows="7" maxlength="20000" required>{{ old('body') }}</textarea></label>
         <label>Contains spoilers through chapter <span class="muted">(optional)</span>
@@ -28,6 +28,7 @@
         @if(in_array($section, \App\Models\EvidenceImage::SECTIONS, true))
             <x-evidence-input />
         @endif
+        <x-wiki-source-field />
         @if($section === 'predictions')
             <x-market-fields :required="true" />
         @endif
