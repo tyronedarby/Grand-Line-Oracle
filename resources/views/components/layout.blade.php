@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Explore Grand Line Oracle, a One Piece fan community for theories, predictions, mysteries and chapter discussions.">
     <title>{{ $title }} · Grand Line Oracle</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/preview.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script type="module" src="{{ asset('js/app.js') }}"></script>

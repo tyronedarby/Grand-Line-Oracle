@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <title>Grand Line Oracle</title>
+    <rect width="64" height="64" rx="12" fill="#101a29"/>
+    <text x="32" y="32" text-anchor="middle" dominant-baseline="central"
+          font-family="'Segoe UI Symbol', 'DejaVu Sans', sans-serif" font-size="58" fill="#d4af37">✥</text>
+</svg>
