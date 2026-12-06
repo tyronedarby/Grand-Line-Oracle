@@ -3,6 +3,17 @@ import { drawChart } from './charts.js';
 
 import { installSearch } from './search.js';
 
+const evidenceFields = document.querySelector('[data-evidence-sections]');
+if (evidenceFields) {
+    const section = evidenceFields.form.elements.section;
+    const eligible = JSON.parse(evidenceFields.dataset.evidenceSections);
+    const updateEvidence = () => {
+        evidenceFields.hidden = evidenceFields.disabled = !eligible.includes(section.value);
+    };
+    section.addEventListener('change', updateEvidence);
+    updateEvidence();
+}
+
 installAuth();
 installSearch();
 drawChart(document);

@@ -4,8 +4,10 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrowseController;
+use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\ParticipationController;
 use App\Models\Entry;
+use App\Models\EvidenceImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +52,8 @@ Route::middleware('auth')->group(function () {
             Route::post("/{$section}", [ParticipationController::class, 'publish'])
                 ->defaults('section', $section)->name("{$section}.publish");
         }
+        Route::post('/{section}/{entry}/evidence', [EvidenceController::class, 'store'])
+            ->whereIn('section', EvidenceImage::SECTIONS)->whereNumber('entry')->name('evidence.store');
         Route::view('/predictions/suggest', 'catalog.suggest')->name('predictions.suggest');
         Route::post('/predictions/suggest', [ParticipationController::class, 'suggest'])->name('suggestions.store');
         Route::post('/predictions/{entry}/commit', [ParticipationController::class, 'predict'])->whereNumber('entry')->name('predictions.commit');
@@ -65,4 +69,6 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/{section}', [BrowseController::class, 'index'])->whereIn('section', array_keys(Entry::SECTIONS))->name('entries.index');
+Route::get('/{section}/{entry}/evidence/{image}', [EvidenceController::class, 'show'])
+    ->whereIn('section', EvidenceImage::SECTIONS)->whereNumber(['entry', 'image'])->name('evidence.show');
 Route::get('/{section}/{entry}', [BrowseController::class, 'show'])->whereIn('section', array_keys(Entry::SECTIONS))->whereNumber('entry')->name('entries.show');

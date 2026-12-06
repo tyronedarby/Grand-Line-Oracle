@@ -56,6 +56,11 @@ class Entry extends Model
         return $this->hasOne(Market::class);
     }
 
+    public function evidenceImages()
+    {
+        return $this->hasMany(EvidenceImage::class)->orderBy('id');
+    }
+
     public function comments()
     {
         return $this->hasMany(Comment::class);

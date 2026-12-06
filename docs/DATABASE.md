@@ -7,6 +7,7 @@ erDiagram
     USERS ||--|| WALLETS : owns
     WALLETS ||--o{ WALLET_TRANSACTIONS : records
     USERS ||--o{ ENTRIES : authors
+    ENTRIES ||--o{ EVIDENCE_IMAGES : illustrates
     ENTRIES ||--o{ COMMENTS : contains
     USERS ||--o{ COMMENTS : posts
     ENTRIES ||--o{ THEORY_VOTES : receives

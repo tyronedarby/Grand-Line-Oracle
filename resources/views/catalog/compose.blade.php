@@ -16,7 +16,7 @@
 @endphp
 <x-layout :title="$title">
     <x-heading :title="$title" />
-    <form class="card fields" method="post" action="{{ route($section.'.publish') }}">
+    <form class="card fields" method="post" enctype="multipart/form-data" action="{{ route($section.'.publish') }}">
         @csrf
         <label>{{ $titleLabel }}<input name="title" value="{{ old('title') }}" maxlength="180" required></label>
         <label>Category<input name="category" value="{{ old('category') }}" maxlength="80" required></label>
@@ -25,6 +25,9 @@
         <label>Contains spoilers through chapter <span class="muted">(optional)</span>
             <input name="spoiler_chapter" type="number" min="1" max="100000" value="{{ old('spoiler_chapter') }}">
         </label>
+        @if(in_array($section, \App\Models\EvidenceImage::SECTIONS, true))
+            <x-evidence-input />
+        @endif
         @if($section === 'predictions')
             <x-market-fields :required="true" />
         @endif

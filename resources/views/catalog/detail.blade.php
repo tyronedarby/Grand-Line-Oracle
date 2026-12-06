@@ -3,6 +3,7 @@
     <h2>{{ $record->title }}</h2>
     @if($record->author)<p>By <a class="link" href="{{ route('profile',$record->author) }}">{{ $record->author->username }}</a> · {{ $record->published_at->toFormattedDateString() }}</p>@endif
     <p>{{ $record->summary }}</p><div class="prose">{{ $record->body }}</div>
+    <x-entry-evidence :record="$record" />
     @if($market = $record->market)
         @php
             $existing = auth()->check() ? $market->bets()->where('user_id', auth()->id())->first() : null;

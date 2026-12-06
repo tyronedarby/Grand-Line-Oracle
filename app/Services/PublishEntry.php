@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class PublishEntry
 {
+    public function __construct(private AttachEvidence $evidence) {}
+
     public function publish(User $author, array $data): Entry
     {
         return DB::transaction(function () use ($author, $data) {
@@ -25,6 +27,8 @@ class PublishEntry
             if ($entry->section === 'predictions') {
                 $entry->market()->create(Arr::only($data, ['chapters', 'criteria', 'closes_at', 'options']) + ['state' => 'open']);
             }
+
+            $this->evidence->attach($entry, $data['evidence'] ?? []);
 
             return $entry;
         });

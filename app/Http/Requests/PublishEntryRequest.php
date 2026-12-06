@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Entry;
+use App\Models\EvidenceImage;
 use App\Models\Market;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,11 @@ class PublishEntryRequest extends FormRequest
             'summary' => 'required|string|max:500',
             'body' => 'required|string|max:20000',
             'spoiler_chapter' => $this->routeIs('admin.store') ? 'nullable|integer|min:1' : 'nullable|integer|between:1,100000',
+            'evidence' => [
+                Rule::prohibitedIf(! in_array($this->input('section'), EvidenceImage::SECTIONS, true)),
+                'nullable', 'array', 'max:'.EvidenceImage::MAX_PER_ENTRY,
+            ],
+            'evidence.*' => EvidenceImage::FILE_RULES,
             'chapters' => 'exclude_unless:section,predictions|required|string|max:80',
             'options' => 'exclude_unless:section,predictions|nullable|array|min:2|max:'.Market::MAX_OPTIONS,
             'options.*' => 'exclude_unless:section,predictions|bail|required|string|max:80|distinct:ignore_case',
