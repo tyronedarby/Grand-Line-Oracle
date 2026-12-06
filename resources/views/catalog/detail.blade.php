@@ -41,4 +41,17 @@
             <label>Comment<textarea name="body" required maxlength="3000"></textarea></label><button class="gold">Post comment</button>
         </form> @endguest
     </section>
+    @if($related->isNotEmpty())
+        <section class="related-entries">
+            <h3>More in {{ $record->category }}</h3>
+            <ul>
+                @foreach($related as $item)
+                    <li><a href="{{ $item->url() }}">
+                        <span><small>{{ \App\Models\Entry::SECTIONS[$item->section][1] }}</small>{{ $item->title }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 </article>

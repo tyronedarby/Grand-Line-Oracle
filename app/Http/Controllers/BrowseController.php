@@ -26,6 +26,9 @@ class BrowseController
             'predictions' => $open->cards()->addSelect(['participation' => PredictionEntry::selectRaw('count(*)')->join('markets', 'markets.id', '=', 'prediction_entries.market_id')->whereColumn('markets.entry_id', 'entries.id')])->orderByDesc('participation')->latest('published_at')->limit(3)->get(),
             'theories' => $this->catalog->entries('theories')->cards()->orderByDesc('voters_count')->latest('published_at')->limit(3)->get(),
             'pirates' => $this->catalog->rankings()->limit(5)->get(),
+            'openMystery' => $this->catalog->entries('mysteries')->where('status', 'Unresolved')
+                ->withCount('comments')->orderByDesc('comments_count')->latest('published_at')->orderByDesc('id')->first(),
+            'latestChapter' => $this->catalog->entries('chapters')->latest('published_at')->orderByDesc('id')->first(),
         ]);
     }
 
@@ -34,10 +37,19 @@ class BrowseController
         $request->validate(['q' => 'nullable|string|max:160', 'category' => 'nullable|string|max:80']);
         $entries = $this->catalog->entries($section);
         $categories = (clone $entries)->distinct()->orderBy('category')->pluck('category');
+        $entries->cards();
+        $sort = $section === 'theories' ? $request->query('sort') : null;
+        if ($sort === 'discussed') {
+            $entries->orderByDesc('comments_count');
+        } elseif ($sort === 'votes') {
+            $entries->orderByDesc('voters_count');
+            $sort = 'newest';
+        }
 
         return view('catalog.index', [
             'section' => $section, 'categories' => $categories,
-            'records' => $entries->cards()
+            'sort' => $sort,
+            'records' => $entries
                 ->when($request->filled('q'), fn ($q) => $q->where('title', 'like', '%'.$request->q.'%'))
                 ->when($request->filled('category'), fn ($q) => $q->where('category', $request->category))
                 ->latest('published_at')->orderByDesc('id')->paginate(12)->withQueryString(),
@@ -57,7 +69,9 @@ class BrowseController
                 $history[] = ['date' => $bet->created_at->toIso8601String(), 'yes' => round(100 * $yes / $pool)];
             }
         }
-        $data = compact('record', 'comments', 'history');
+        $related = $this->catalog->entries()->where('category', $record->category)
+            ->where('section', '!=', $section)->latest('published_at')->orderByDesc('id')->limit(3)->get(['id', 'section', 'title']);
+        $data = compact('record', 'comments', 'history', 'related');
 
         return $request->header('X-Oracle-Dialog') === 'detail'
             ? response()->view('catalog.detail', $data)->header('Vary', 'X-Oracle-Dialog')

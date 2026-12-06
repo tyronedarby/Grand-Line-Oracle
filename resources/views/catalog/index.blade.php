@@ -10,9 +10,17 @@
         @guest <x-auth-link class="button gold">{{ $label }}</x-auth-link>
         @else <a class="button gold" href="{{ route($section === 'theories' ? 'theories.create' : 'predictions.suggest') }}">{{ $label }}</a> @endguest
         <div class="filters">
-            <a @class(['button','active'=>!request('category')]) href="{{ route('entries.index',$section) }}">All</a>
-            @foreach($categories as $category)<a @class(['button','active'=>request('category')===$category]) href="{{ route('entries.index',['section'=>$section,'category'=>$category]) }}">{{ $category }}</a>@endforeach
+            <a @class(['button','active'=>!request('category')]) href="{{ request()->fullUrlWithoutQuery(['category','page']) }}">All</a>
+            @foreach($categories as $category)<a @class(['button','active'=>request('category')===$category]) href="{{ route('entries.index', ['section'=>$section,'category'=>$category] + request()->only('q','sort')) }}">{{ $category }}</a>@endforeach
         </div>
+    @endif
+    @if($section === 'theories')
+        <nav class="theory-sort" aria-label="Sort theories">
+            @foreach(['newest'=>'Newest','discussed'=>'Most discussed','votes'=>'Top voted'] as $key=>$label)
+                <a href="{{ route('entries.index', ['section'=>$section,'sort'=>$key] + request()->only('q','category')) }}"
+                   @if($sort === $key) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
+        </nav>
     @endif
     <div @class(['market-grid'=>$section==='predictions','list-grid'=>!in_array($section,['theories','predictions'])])>
         @forelse($records as $record)
