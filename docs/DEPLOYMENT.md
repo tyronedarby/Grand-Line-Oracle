@@ -1,0 +1,16 @@
+# Deployment
+
+Use PHP 8.3 or later with the Laravel extensions, Argon2id, Fileinfo and PDO MySQL. Point the web server document root to `public/`. Use a dedicated MySQL database and application account. Supply production configuration through the environment.
+
+```sh
+composer install --no-dev --prefer-dist --optimize-autoloader
+php artisan migrate --force
+php artisan storage:link
+php artisan optimize
+```
+
+Provide a persistent APP_KEY, APP_URL with the canonical HTTPS hostname, APP_ENV=production, APP_DEBUG=false, SESSION_SECURE_COOKIE=true, HASH_DRIVER=argon2id, DB_CONNECTION=mysql, database credentials and a configured mail transport. Generate the application key once for a new installation. Preserve it across deployments. Keep database sessions and a shared cache on multi-instance deployments. Grant the web process write access to bootstrap/cache and storage. Keep avatars on a persistent volume across releases. For object storage, configure the public disk and install the corresponding Flysystem adapter.
+
+Set up automated MySQL backups, test restoration and monitor application errors. No background worker is required for this increment. If deploying scheduled jobs later, invoke `php artisan schedule:run` each minute and provision workers for queued jobs.
+
+Register the initial administrator normally, then have a database operator promote that specific account by its unique username key. The /admin screen can publish entries and manage prediction markets. The default seeder is intentionally empty. Keep test databases separate from production.

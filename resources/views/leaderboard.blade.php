@@ -1,0 +1,1 @@
+<x-layout title="Bounty Leaderboard"><x-heading title="Bounty Leaderboard">Discover the most legendary theorists in the community.</x-heading><x-ranking :pirates="$pirates" :offset="($pirates->currentPage()-1)*$pirates->perPage()" /><x-pager :items="$pirates" /></x-layout>
