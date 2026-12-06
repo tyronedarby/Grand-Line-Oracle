@@ -43,6 +43,7 @@ class BrowseController
             $entries->orderByDesc('comments_count');
         } elseif ($sort === 'votes') {
             $entries->orderByDesc('voters_count');
+        } else {
             $sort = 'newest';
         }
 
