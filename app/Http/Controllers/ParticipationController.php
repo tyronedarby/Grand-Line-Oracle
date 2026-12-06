@@ -8,6 +8,7 @@ use App\Models\Market;
 use App\Models\User;
 use App\Services\PublicCatalog;
 use App\Services\PublishEntry;
+use App\Services\VoteOnTheory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 class ParticipationController
 {
-    public function __construct(private PublicCatalog $catalog) {}
+    public function __construct(private PublicCatalog $catalog, private VoteOnTheory $theoryVotes) {}
 
     public function publish(PublishEntryRequest $request, PublishEntry $publisher)
     {
@@ -54,21 +55,11 @@ class ParticipationController
 
     private function vote(Request $request, int $entry)
     {
-        $record = $this->catalog->find('theories', $entry);
-        abort_if($record->author_id === $request->user()->id, 403);
-
         $data = $request->validate(['direction' => ['sometimes', 'required', 'string', Rule::in(['up', 'down'])]]);
-        $direction = ($data['direction'] ?? 'up') === 'up' ? 1 : -1;
-        $key = ['entry_id' => $entry, 'user_id' => $request->user()->id];
-        $votes = DB::table('theory_votes');
-        if ($request->boolean('remove')) {
-            $votes->where($key)->when(isset($data['direction']), fn ($query) => $query->where('direction', $direction))->delete();
+        $remove = $request->boolean('remove');
+        $this->theoryVotes->record($request->user(), $entry, $data['direction'] ?? null, $remove);
 
-            return back()->with('status', 'Vote removed.');
-        }
-        $votes->upsert([$key + ['direction' => $direction]], ['user_id', 'entry_id'], ['direction']);
-
-        return back()->with('status', 'Vote saved.');
+        return back()->with('status', $remove ? 'Vote removed.' : 'Vote saved.');
     }
 
     public function suggest(Request $request)

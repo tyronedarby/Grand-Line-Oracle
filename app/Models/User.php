@@ -36,12 +36,12 @@ class User extends Authenticatable
     public function rank(): string
     {
         return match (true) {
-            $this->bounty >= 5000000000 => 'Pirate King',
-            $this->bounty >= 3000000000 => 'Yonko',
-            $this->bounty >= 1000000000 => 'Yonko Commander',
-            $this->bounty >= 100000000 => 'Supernova',
-            $this->bounty >= 50000000 => 'Captain',
-            $this->bounty >= 1000000 => 'Pirate',
+            $this->bounty >= 5_000_000 => 'Pirate King',
+            $this->bounty >= 3_000_000 => 'Yonko',
+            $this->bounty >= 1_000_000 => 'Yonko Commander',
+            $this->bounty >= 500_000 => 'Supernova',
+            $this->bounty >= 100_000 => 'Captain',
+            $this->bounty >= 50_000 => 'Pirate',
             default => 'Rookie',
         };
     }

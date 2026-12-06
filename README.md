@@ -40,7 +40,7 @@ Administrators use /admin to confirm member theories in **Theory review**, publi
 UPDATE users SET role = 'administrator' WHERE username_key = 'your_registered_username';
 ```
 
-Public indexing honors publication time, visibility, market state and spoiler preferences. Personal wallet data stays on authenticated pages. Rankings sort by bounty descending, then by account ID ascending. Bounty starts at zero. Confirming a theory awards its author 100,000 bounty by default and sends an in-app notification. Set `CONFIRMED_THEORY_BOUNTY` to adjust future awards. Each theory earns the award once. Other bounty awards, advanced moderation, theory revisions, richer crew roles and curated lore relationships are scheduled in subsequent increments.
+Public indexing honors publication time, visibility, market state and spoiler preferences. Personal wallet data stays on authenticated pages. Rankings sort by bounty descending, then by account ID ascending. Bounty starts at zero. A new theory thumbs-up awards its author 10,000 bounty and 1,000 berries once per voter per theory. Changing or removing a vote leaves earned rewards in place. The minimum bounty for each rank is 0 for Rookie, 50,000 for Pirate, 100,000 for Captain, 500,000 for Supernova, 1,000,000 for Yonko Commander, 3,000,000 for Yonko and 5,000,000 for Pirate King. Confirming a theory awards its author 100,000 bounty by default and sends an in-app notification. Set `CONFIRMED_THEORY_BOUNTY` to adjust future awards. Each theory earns the award once. Other bounty awards, advanced moderation, theory revisions, richer crew roles and curated lore relationships are scheduled in subsequent increments.
 
 ## Data and tests
 
