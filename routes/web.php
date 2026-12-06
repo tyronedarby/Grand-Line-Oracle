@@ -45,9 +45,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/settings', [AccountController::class, 'update'])->name('settings.update');
     Route::delete('/settings', [AccountController::class, 'delete'])->name('settings.delete');
     Route::middleware('throttle:30,1')->group(function () {
-        Route::view('/theories/create', 'catalog.compose', ['theory' => true])->name('theories.create');
-        Route::post('/theories', [ParticipationController::class, 'publish'])->name('theories.publish');
-        Route::view('/predictions/suggest', 'catalog.compose', ['theory' => false])->name('predictions.suggest');
+        foreach (array_keys(Entry::MEMBER_ENTRY_TYPES) as $section) {
+            Route::view("/{$section}/create", 'catalog.compose', ['section' => $section])->name("{$section}.create");
+            Route::post("/{$section}", [ParticipationController::class, 'publish'])
+                ->defaults('section', $section)->name("{$section}.publish");
+        }
+        Route::view('/predictions/suggest', 'catalog.suggest')->name('predictions.suggest');
         Route::post('/predictions/suggest', [ParticipationController::class, 'suggest'])->name('suggestions.store');
         Route::post('/predictions/{entry}/commit', [ParticipationController::class, 'predict'])->whereNumber('entry')->name('predictions.commit');
         Route::post('/entries/{entry}/{action}', [ParticipationController::class, 'save'])->whereNumber('entry')->whereIn('action', ['vote', 'bookmark', 'join'])->name('entries.action');

@@ -28,7 +28,7 @@ Open http://localhost:8000. For email recovery, configure a mail transport. The 
 
 Guests can browse, search and filter the public catalog, view discussions, charts, crews, profiles and the bounty leaderboard, and save spoiler preferences. Published records appear immediately. Counts, category filters, sentiment, history and rankings come from database queries. An empty installation shows zero totals and empty states.
 
-Registration takes a username, email and password. New members immediately receive an account, private wallet and one 10,000-berry ledger credit. Members can publish theories, upvote, bookmark, discuss, join public crews, suggest predictions, make explicit commitments and customize their profiles. The full-page login and registration forms also work without JavaScript.
+Registration takes a username, email and password. New members immediately receive an account, private wallet and one 10,000-berry ledger credit. Members can publish theories, open Yes/No or multiple-choice prediction markets, post mysteries and start chapter discussions from the corresponding public section. They can also upvote, bookmark, comment, join public crews, suggest predictions, commit virtual berries and customize their profiles. The full-page login and registration forms also work without JavaScript.
 
 Administrators use /admin to publish catalog records, lock markets and record results or refunds. A database operator can assign the initial administrator role to an existing account:
 

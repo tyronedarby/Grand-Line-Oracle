@@ -56,7 +56,7 @@ class AccountTest extends TestCase
         $this->get($record->url())->assertOk();
     }
 
-    public function test_only_admins_create_markets_and_guests_see_the_result(): void
+    public function test_only_admins_publish_through_the_admin_dashboard_and_guests_see_the_result(): void
     {
         $user = $this->pirate();
         $market = ['section' => 'predictions', 'title' => 'Will the expedition depart?', 'summary' => 'Departure poll', 'body' => 'A hypothetical market.',

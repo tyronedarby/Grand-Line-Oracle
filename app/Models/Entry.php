@@ -15,6 +15,13 @@ class Entry extends Model
         'crews' => ['⚑', 'Pirate Crews'],
     ];
 
+    public const MEMBER_ENTRY_TYPES = [
+        'theories' => 'theory',
+        'predictions' => 'prediction',
+        'mysteries' => 'mystery',
+        'chapters' => 'chapter discussion',
+    ];
+
     protected $fillable = ['section', 'author_id', 'title', 'category', 'summary', 'body', 'status', 'is_public', 'spoiler_chapter', 'spoiler_episode', 'published_at'];
 
     protected $casts = ['published_at' => 'datetime', 'is_public' => 'boolean'];

@@ -18,8 +18,13 @@ class SettleMarket
             if ($market->label() !== 'locked') {
                 throw ValidationException::withMessages(['market' => 'Lock an open market before settling it.']);
             }
+            $slot = array_search($outcome, $market->answerKeys(), true);
+            if ($slot === false && $outcome !== 'cancel') {
+                throw ValidationException::withMessages(['outcome' => 'Choose one of this prediction’s answers or cancel the market.']);
+            }
+
             $bets = $market->bets()->orderBy('user_id')->get();
-            $winners = $bets->filter(fn ($bet) => $bet->choice === ($outcome === 'yes'));
+            $winners = $bets->filter(fn ($bet) => $bet->choice === $slot);
             $winningPool = $winners->sum('amount');
             $refund = $outcome === 'cancel' || $winningPool === 0;
             $pool = BigInteger::of($bets->sum('amount'));

@@ -62,12 +62,17 @@ class BrowseController
         $record = $this->catalog->find($section, $entry);
         $comments = $record->comments()->with('user')->oldest('id')->paginate(20)->withQueryString();
         $history = [];
-        $pool = $yes = 0;
-        if ($record->market) {
-            foreach ($record->market->bets()->orderBy('id')->cursor() as $bet) {
+        if ($market = $record->market) {
+            $keys = $market->answerKeys();
+            $running = array_fill_keys($keys, 0);
+            $pool = 0;
+            foreach ($market->bets()->orderBy('id')->cursor() as $bet) {
                 $pool += $bet->amount;
-                $yes += $bet->choice ? $bet->amount : 0;
-                $history[] = ['date' => $bet->created_at->toIso8601String(), 'yes' => round(100 * $yes / $pool)];
+                $running[$keys[$bet->choice]] += $bet->amount;
+                $history[] = [
+                    'date' => $bet->created_at->toIso8601String(),
+                    'shares' => array_map(fn ($amount) => round(100 * $amount / $pool), $running),
+                ];
             }
         }
         $related = $this->catalog->entries()->where('category', $record->category)

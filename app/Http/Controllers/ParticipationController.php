@@ -2,29 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PublishEntryRequest;
 use App\Models\Entry;
 use App\Models\Market;
 use App\Models\User;
 use App\Services\PublicCatalog;
+use App\Services\PublishEntry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ParticipationController
 {
     public function __construct(private PublicCatalog $catalog) {}
 
-    public function publish(Request $request)
+    public function publish(PublishEntryRequest $request, PublishEntry $publisher)
     {
-        $data = $request->validate([
-            'title' => 'required|string|max:180', 'summary' => 'required|string|max:500',
-            'category' => 'required|string|max:80', 'body' => 'required|string|max:20000',
-            'spoiler_chapter' => 'nullable|integer|min:1|max:100000',
-        ]);
-        Entry::create($data + ['section' => 'theories', 'status' => 'Unconfirmed',
-            'published_at' => now(), 'author_id' => $request->user()->id]);
+        $entry = $publisher->publish($request->user(), $request->validated());
 
-        return to_route('entries.index', 'theories')->with('status', 'Theory published.');
+        return to_route('entries.index', $entry->section)
+            ->with('status', ucfirst(Entry::MEMBER_ENTRY_TYPES[$entry->section]).' published.');
     }
 
     public function comment(Request $request, string $section, int $entry)
@@ -65,7 +63,7 @@ class ParticipationController
     public function predict(Request $request, int $entry)
     {
         $record = $this->catalog->find('predictions', $entry);
-        $data = $request->validate(['choice' => 'required|in:yes,no', 'amount' => 'required|integer|min:1|max:1000000']);
+        $data = $request->validate(['choice' => ['required', 'string', Rule::in($record->market->answerKeys())], 'amount' => 'required|integer|min:1|max:1000000']);
         DB::transaction(function () use ($record, $request, $data) {
             User::lockForUpdate()->findOrFail($request->user()->id);
             $market = Market::lockForUpdate()->findOrFail($record->market->id);
@@ -79,7 +77,7 @@ class ParticipationController
             if ($wallet->balance < $data['amount']) {
                 throw ValidationException::withMessages(['amount' => 'Your wallet has insufficient berries.']);
             }
-            $market->bets()->create(['choice' => $data['choice'] === 'yes', 'amount' => $data['amount'], 'user_id' => $request->user()->id]);
+            $market->bets()->create(['choice' => array_flip($market->answerKeys())[$data['choice']], 'amount' => $data['amount'], 'user_id' => $request->user()->id]);
             $wallet->decrement('balance', $data['amount']);
             $wallet->transactions()->create(['reference' => 'commitment-'.$market->id, 'amount' => -$data['amount']]);
         }, 3);

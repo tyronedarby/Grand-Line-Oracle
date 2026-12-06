@@ -58,6 +58,7 @@ document.addEventListener('input', event => {
     if (!form) return;
     const stake = Number(form.elements.amount.value);
     const pool = Number(form.dataset.pool);
-    const side = form.elements.choice.value === 'yes' ? Number(form.dataset.yes) : pool - Number(form.dataset.yes);
-    form.querySelector('output').textContent = stake > 0 ? 'Estimated total payout if correct: ' + Math.floor(stake * (pool + stake) / (side + stake)) + ' berries' : '';
+    const selected = form.querySelector('[name="choice"]:checked, select[name="choice"] option:checked');
+    const side = Number(selected?.dataset.stake);
+    form.querySelector('output').textContent = stake > 0 && Number.isFinite(side) ? 'Estimated total payout if correct: ' + Math.floor(stake * (pool + stake) / (side + stake)) + ' berries' : '';
 });

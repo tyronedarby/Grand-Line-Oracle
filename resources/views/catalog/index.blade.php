@@ -5,10 +5,24 @@
         'predictions'=>'Make your call on future story events using virtual berries.',
         default=>'Explore the community without creating an account.',
     } }}</x-heading>
+    @if(isset(\App\Models\Entry::MEMBER_ENTRY_TYPES[$section]))
+        @php($label = '+ Create '.\App\Models\Entry::MEMBER_ENTRY_TYPES[$section])
+        <div class="publish-actions">
+            @guest
+                <x-auth-link class="button gold" :return-to="route($section.'.create', [], false)">{{ $label }}</x-auth-link>
+            @else
+                <a class="button gold" href="{{ route($section.'.create') }}">{{ $label }}</a>
+            @endguest
+            @if($section === 'predictions')
+                @guest
+                    <x-auth-link class="button outline" :return-to="route('predictions.suggest', [], false)">Suggest a prediction</x-auth-link>
+                @else
+                    <a class="button outline" href="{{ route('predictions.suggest') }}">Suggest a prediction</a>
+                @endguest
+            @endif
+        </div>
+    @endif
     @if(in_array($section,['theories','predictions']))
-        @php($label = $section === 'theories' ? '+ Create theory' : 'Suggest a prediction')
-        @guest <x-auth-link class="button gold">{{ $label }}</x-auth-link>
-        @else <a class="button gold" href="{{ route($section === 'theories' ? 'theories.create' : 'predictions.suggest') }}">{{ $label }}</a> @endguest
         <div class="filters">
             <a @class(['button','active'=>!request('category')]) href="{{ request()->fullUrlWithoutQuery(['category','page']) }}">All</a>
             @foreach($categories as $category)<a @class(['button','active'=>request('category')===$category]) href="{{ route('entries.index', ['section'=>$section,'category'=>$category] + request()->only('q','sort')) }}">{{ $category }}</a>@endforeach

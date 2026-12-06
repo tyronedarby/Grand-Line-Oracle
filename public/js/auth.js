@@ -25,7 +25,7 @@ export function installAuth() {
         event.preventDefault();
         if (!dialog.open) {
             origin = link;
-            returnTo = link.closest('[data-entry-url]')?.dataset.entryUrl
+            returnTo = link.dataset.returnTo || link.closest('[data-entry-url]')?.dataset.entryUrl
                 || new URL(link.href).searchParams.get('return_to') || location.pathname;
             document.querySelector('#detail[open]')?.close();
         }

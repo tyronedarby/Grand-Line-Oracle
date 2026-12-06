@@ -13,5 +13,5 @@ class PredictionEntry extends Model
 
     protected $fillable = ['user_id', 'amount', 'choice'];
 
-    protected $casts = ['choice' => 'boolean'];
+    protected $casts = ['choice' => 'integer'];
 }
