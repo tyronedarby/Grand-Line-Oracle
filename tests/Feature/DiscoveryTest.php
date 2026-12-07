@@ -20,6 +20,17 @@ class DiscoveryTest extends TestCase
         ]);
     }
 
+    public function test_retired_crews_are_excluded_from_routes_and_search(): void
+    {
+        $crew = $this->entry('crews', 'Lantern crew');
+        $this->get('/crews')->assertNotFound();
+        $this->get('/crews/'.$crew->id)->assertNotFound();
+        $this->post('/entries/'.$crew->id.'/join')->assertNotFound();
+        $this->get('/')->assertOk()->assertDontSeeText('Pirate Crews');
+        $this->get('/search?q=Lantern')->assertOk()->assertDontSeeText($crew->title);
+        $this->getJson('/search?q=Lantern')->assertExactJson([]);
+    }
+
     public function test_home_and_related_links_respect_reader_visibility(): void
     {
         $this->get('/')->assertOk()->assertSeeText('Browse chapter discussions');
@@ -29,7 +40,7 @@ class DiscoveryTest extends TestCase
         $this->entry('mysteries', 'A quieter mystery', ['published_at' => now()]);
         $this->entry('mysteries', 'A solved riddle', ['status' => 'Resolved']);
         $hidden = $this->entry('chapters', 'Protected discovery', ['spoiler_chapter' => 15, 'published_at' => now()]);
-        $private = $this->entry('crews', 'Private reading circle', ['is_public' => false]);
+        $private = $this->entry('chapters', 'Private reading circle', ['is_public' => false]);
         $theory = $this->entry('theories', 'The navigator’s theory');
 
         $this->get('/')->assertOk()->assertSeeText($chapter->title)->assertSeeText($mystery->title)

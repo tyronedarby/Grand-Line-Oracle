@@ -17,4 +17,4 @@ erDiagram
     ENTRIES ||--o{ CREW_MEMBERS : contains
 ```
 
-The five public content types share title, summary, body, category, visibility and publication fields. Prediction-specific data lives in markets. Leaderboards sort accounts by bounty descending, then account ID ascending. Dates are stored in UTC.
+The four public content types share title, summary, body, category, visibility and publication fields. Prediction-specific data lives in markets. Leaderboards sort accounts by bounty descending, then account ID ascending. Dates are stored in UTC.

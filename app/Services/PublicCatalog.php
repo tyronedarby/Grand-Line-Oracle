@@ -20,7 +20,8 @@ class PublicCatalog
     public function entries(?string $section = null): Builder
     {
         return Entry::query()->visible($this->preferences())
-            ->when($section, fn ($q) => $q->where('section', $section));
+            ->when($section, fn ($q) => $q->where('section', $section),
+                fn ($q) => $q->whereIn('section', array_keys(Entry::SECTIONS)));
     }
 
     public function find(string $section, int $id): Entry

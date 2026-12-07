@@ -73,9 +73,6 @@
             @endguest
         @endif
     @endif
-    @if($record->section==='crews')
-        <x-action class="gold" :route="route('entries.action',[$record,'join'])">Join crew</x-action>
-    @endif
     <section id="discussion"><h3>Discussion</h3>
         @forelse($comments as $comment)<div class="comment"><strong>{{ $comment->user?->username ?? 'Former pirate' }}</strong><p class="prose">{{ $comment->body }}</p></div>
         @empty <p>No comments yet.</p> @endforelse

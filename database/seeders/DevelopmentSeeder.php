@@ -15,7 +15,6 @@ class DevelopmentSeeder extends Seeder
             'predictions' => ['Will the fictional voyage return to port?', 'Voyages', 'Public'],
             'mysteries' => ['The missing compass', 'Navigation', 'Unresolved'],
             'chapters' => ['Reading circle discussion', 'Chapter Analysis', 'Public'],
-            'crews' => ['The Lantern Crew', 'Exploration', 'Public'],
         ] as $section => [$title,$category,$status]) {
             $entry = Entry::firstOrCreate(['section' => $section, 'title' => $title], [
                 'category' => $category, 'status' => $status, 'summary' => 'Fictional development fixture.',

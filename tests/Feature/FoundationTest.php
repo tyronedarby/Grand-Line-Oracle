@@ -40,7 +40,7 @@ class FoundationTest extends TestCase
         foreach (['/wallet', '/bookmarks', '/admin', '/notifications', '/settings', '/dashboard', '/theories/create'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
-        foreach (['/theories', '/theories/1/comments', '/entries/1/join', '/entries/1/vote', '/entries/1/bookmark', '/predictions/1/commit', '/admin/entries'] as $url) {
+        foreach (['/theories', '/theories/1/comments', '/entries/1/vote', '/entries/1/bookmark', '/predictions/1/commit', '/admin/entries'] as $url) {
             $this->postJson($url)->assertUnauthorized();
         }
     }
@@ -100,9 +100,9 @@ class FoundationTest extends TestCase
         $this->seed(DevelopmentSeeder::class);
         $theory = Entry::where('section', 'theories')->firstOrFail();
         $theory->update(['spoiler_chapter' => 10]);
-        $crew = Entry::where('section', 'crews')->firstOrFail();
-        $crew->update(['is_public' => false]);
-        $this->get($crew->url())->assertNotFound();
+        $mystery = Entry::where('section', 'mysteries')->firstOrFail();
+        $mystery->update(['is_public' => false]);
+        $this->get($mystery->url())->assertNotFound();
         $this->get($theory->url())->assertNotFound();
         foreach (['/', '/theories', '/search?q=map'] as $url) {
             $this->get($url)->assertOk()->assertDontSee($theory->title);

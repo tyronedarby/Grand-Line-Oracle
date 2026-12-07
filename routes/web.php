@@ -60,7 +60,7 @@ Route::middleware('auth')->group(function () {
         Route::view('/predictions/suggest', 'catalog.suggest')->name('predictions.suggest');
         Route::post('/predictions/suggest', [ParticipationController::class, 'suggest'])->name('suggestions.store');
         Route::post('/predictions/{entry}/commit', [ParticipationController::class, 'predict'])->whereNumber('entry')->name('predictions.commit');
-        Route::post('/entries/{entry}/{action}', [ParticipationController::class, 'save'])->whereNumber('entry')->whereIn('action', ['vote', 'bookmark', 'join'])->name('entries.action');
+        Route::post('/entries/{entry}/{action}', [ParticipationController::class, 'save'])->whereNumber('entry')->whereIn('action', ['vote', 'bookmark'])->name('entries.action');
         Route::post('/{section}/{entry}/comments', [ParticipationController::class, 'comment'])->whereIn('section', array_keys(Entry::SECTIONS))->whereNumber('entry')->name('comments.store');
     });
     Route::prefix('admin')->middleware('can:administer')->controller(AdminController::class)->group(function () {

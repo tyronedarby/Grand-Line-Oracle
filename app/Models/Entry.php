@@ -13,7 +13,6 @@ class Entry extends Model
         'predictions' => ['◉', 'Prediction Exchange'],
         'mysteries' => ['◇', 'Poneglyph Archives'],
         'chapters' => ['▧', 'Chapter Discussions'],
-        'crews' => ['⚑', 'Pirate Crews'],
     ];
 
     public const PENDING_THEORY_STATUSES = ['Unconfirmed', 'Partially Confirmed'];

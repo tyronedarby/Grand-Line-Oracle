@@ -39,18 +39,15 @@ class ParticipationController
         if ($action === 'vote') {
             return $this->vote($request, $entry);
         }
-        $table = $action === 'join' ? 'crew_members' : 'bookmarks';
-        $record = $this->catalog->find($action === 'join' ? 'crews' : 'theories', $entry);
+        $record = $this->catalog->find('theories', $entry);
         $key = ['user_id' => $request->user()->id, 'entry_id' => $record->id];
         if ($request->boolean('remove')) {
-            DB::table($table)->where($key)->delete();
+            DB::table('bookmarks')->where($key)->delete();
         } else {
-            DB::table($table)->insertOrIgnore($key);
+            DB::table('bookmarks')->insertOrIgnore($key);
         }
 
-        return back()->with('status', match ($action) {
-            'bookmark' => 'Bookmarks updated.','join' => 'Crew membership updated.',
-        });
+        return back()->with('status', 'Bookmarks updated.');
     }
 
     private function vote(Request $request, int $entry)
