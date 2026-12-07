@@ -11,6 +11,8 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const ROLE_ADMINISTRATOR = 'administrator';
+
     protected $fillable = ['username', 'email', 'password', 'bio', 'avatar', 'spoiler_preferences'];
 
     protected $hidden = ['password', 'remember_token', 'email', 'spoiler_preferences'];

@@ -13,8 +13,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        Gate::define('administer', fn (User $user) => $user->role === 'administrator');
-        Gate::define('moderate', fn (User $user) => in_array($user->role, ['moderator', 'administrator'], true));
+        Gate::define('administer', fn (User $user) => $user->role === User::ROLE_ADMINISTRATOR);
+        Gate::define('moderate', fn (User $user) => in_array($user->role, ['moderator', User::ROLE_ADMINISTRATOR], true));
         RateLimiter::for('registration', fn (Request $r) => Limit::perHour(5)->by($r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
             Limit::perMinute(30)->by('ip:'.$r->ip()),
