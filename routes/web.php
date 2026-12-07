@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminAccountController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminPostController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrowseController;
 use App\Http\Controllers\EvidenceController;
@@ -69,6 +70,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/accounts/{account}/status', [AdminAccountController::class, 'update'])
             ->whereNumber('account')->name('admin.accounts.update');
         Route::post('/entries', 'store')->name('admin.store');
+        Route::get('/posts', [AdminPostController::class, 'index'])->name('admin.posts');
+        Route::delete('/posts/{entry}', [AdminPostController::class, 'destroy'])->whereNumber('entry')->name('admin.posts.destroy');
         Route::post('/theories/{entry}/confirm', 'confirmTheory')->whereNumber('entry')->name('admin.theories.confirm');
         Route::post('/markets/{market}/lock', 'lock')->name('admin.lock');
         Route::post('/markets/{market}/settle', 'settle')->name('admin.settle');

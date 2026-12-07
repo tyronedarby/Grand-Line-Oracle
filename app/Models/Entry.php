@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
 class Entry extends Model
 {
+    use SoftDeletes;
+
     public const SECTIONS = [
         'theories' => ['▤', 'Theory Hub'],
         'predictions' => ['◉', 'Prediction Exchange'],

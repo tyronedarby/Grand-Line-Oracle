@@ -8,6 +8,7 @@
         @if($record->section === 'theories' && $record->author_id && in_array($record->status, \App\Models\Entry::PENDING_THEORY_STATUSES, true))
             <x-confirm-theory :theory="$record" />
         @endif
+        <x-delete-post :post="$record" />
     @endcan
     @if($record->wiki_page_id)
         <section><h3>Wiki source</h3>

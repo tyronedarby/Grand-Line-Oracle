@@ -1,5 +1,6 @@
 <x-layout title="Administration"><x-heading title="Administration">{{ $users }} accounts · {{ $entries }} community entries</x-heading>
-<p><a class="button outline" href="{{ route('admin.accounts') }}">Manage accounts</a></p>
+<p><a class="button outline" href="{{ route('admin.accounts') }}">Manage accounts</a>
+    <a class="button outline" href="{{ route('admin.posts') }}">Manage posts</a></p>
 <section id="theory-review" aria-labelledby="theory-review-heading">
     <h2 id="theory-review-heading">Theory review</h2>
     @forelse($pendingTheories as $theory)
@@ -33,7 +34,7 @@
     <button class="gold">Publish entry</button>
 </form>
 <x-section>Market management</x-section>
-@forelse($markets as $market)<article class="card"><h3>{{ $market->entry->title }}</h3><p>{{ $market->label() }}</p>
+@forelse($markets as $market)@continue(!$market->entry)<article class="card"><h3>{{ $market->entry->title }}</h3><p>{{ $market->label() }}</p>
 @if($market->label()==='open')<form action="{{ route('admin.lock',$market) }}" method="post">@csrf<button>Lock market</button></form>
 @else<form class="fields" action="{{ route('admin.settle',$market) }}" method="post">@csrf
     <label>Outcome<select name="outcome">@foreach($market->answers() as $key=>$answer)<option value="{{ $key }}">{{ $answer }}</option>@endforeach<option value="cancel">Cancel and refund</option></select></label>
