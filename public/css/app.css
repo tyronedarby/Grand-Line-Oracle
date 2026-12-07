@@ -141,3 +141,10 @@ footer a{text-decoration:underline;margin-right:9px}.account-name{max-width:16ch
 #auth .auth-prompt .button, #auth .auth-register button[type=submit] { padding: 16px; }
 .auth-switch { text-align: center; }
 .auth-guest { display: block; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+
+#wanted-poster { scroll-margin-top: 88px; }
+.poster-panel { min-width: 0; }
+.poster-share { display: grid; gap: 8px; margin-top: 14px; }
+.poster-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.poster-share input { width: 100%; }
+.poster-share [role="status"] { margin: 0; color: var(--muted); }

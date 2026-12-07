@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Explore Grand Line Oracle, a One Piece fan community for theories, predictions, mysteries and chapter discussions.">
     <title>{{ $title }} · Grand Line Oracle</title>
+    {{ $head ?? '' }}
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/preview.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -25,7 +26,7 @@
         <x-auth-link mode="login" class="button outline">Log in</x-auth-link>
         <x-auth-link mode="register" class="button gold">Join the adventure</x-auth-link>
     @else
-        <a class="button outline" href="{{ route('wallet') }}">฿ {{ number_format(auth()->user()->wallet->balance) }}</a>
+        <a class="button outline" href="{{ route('wallet') }}">฿ {{ \App\Models\Wallet::formatBerries(auth()->user()->wallet->balance) }}</a>
         <a class="button gold account-name" href="{{ route('dashboard') }}">{{ auth()->user()->username }}</a>
     @endguest
 </header>

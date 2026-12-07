@@ -3,6 +3,7 @@ import { drawChart } from './charts.js';
 
 import { installWikiPickers } from './wiki.js';
 import { installSearch } from './search.js';
+import { installPosterSharing } from './poster-share.js';
 
 const evidenceFields = document.querySelector('[data-evidence-sections]');
 if (evidenceFields) {
@@ -18,6 +19,7 @@ if (evidenceFields) {
 installAuth();
 installSearch();
 installWikiPickers();
+installPosterSharing();
 drawChart(document);
 const theme = document.querySelector('#theme');
 const sidebar = document.querySelector('#sidebar');

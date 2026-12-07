@@ -69,9 +69,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/accounts', [AdminAccountController::class, 'index'])->name('admin.accounts');
         Route::post('/accounts/{account}/status', [AdminAccountController::class, 'update'])
             ->whereNumber('account')->name('admin.accounts.update');
+        Route::post('/accounts/{account}/berries', [AdminAccountController::class, 'creditWallet'])
+            ->whereNumber('account')->name('admin.accounts.credit');
         Route::post('/entries', 'store')->name('admin.store');
         Route::get('/posts', [AdminPostController::class, 'index'])->name('admin.posts');
         Route::delete('/posts/{entry}', [AdminPostController::class, 'destroy'])->whereNumber('entry')->name('admin.posts.destroy');
+        Route::get('/theories', 'reviewTheories')->name('admin.theories');
         Route::post('/theories/{entry}/confirm', 'confirmTheory')->whereNumber('entry')->name('admin.theories.confirm');
         Route::post('/markets/{market}/lock', 'lock')->name('admin.lock');
         Route::post('/markets/{market}/settle', 'settle')->name('admin.settle');

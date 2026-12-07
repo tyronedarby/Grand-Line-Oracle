@@ -17,8 +17,6 @@ class AdminController
     public function index()
     {
         return view('admin', ['users' => User::count(), 'entries' => Entry::whereIn('section', array_keys(Entry::SECTIONS))->count(),
-            'pendingTheories' => Entry::publishedMemberTheories()->whereIn('status', Entry::PENDING_THEORY_STATUSES)
-                ->with('author')->oldest('published_at')->orderBy('id')->paginate(10, ['*'], 'theories_page')->fragment('theory-review'),
             'markets' => Market::with('entry')->whereHas('entry')->whereIn('state', ['open', 'locked'])->orderBy('closes_at')->get(),
             'suggestions' => DB::table('prediction_suggestions')->latest('id')->limit(20)->get()]);
     }
@@ -28,6 +26,14 @@ class AdminController
         $record = $publisher->publish($request->user(), $request->validated());
 
         return to_route('admin')->with('status', 'Published '.$record->title.'.');
+    }
+
+    public function reviewTheories()
+    {
+        $pendingTheories = Entry::publishedMemberTheories()->whereIn('status', Entry::PENDING_THEORY_STATUSES)
+            ->with('author')->oldest('published_at')->orderBy('id')->paginate(10);
+
+        return view('admin.theories', compact('pendingTheories'));
     }
 
     public function confirmTheory(Request $request, int $entry, ConfirmTheory $confirmation)

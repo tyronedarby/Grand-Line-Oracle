@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Wallet;
+use Brick\Math\BigInteger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AdminAccountController
 {
@@ -19,12 +22,47 @@ class AdminAccountController
         ]);
         $search = $filters['q'] ?? '';
         $status = $filters['status'] ?? '';
-        $accounts = User::query()
+        $accounts = User::with('wallet:id,user_id,balance')
             ->when($search !== '', fn ($query) => $query->whereRaw('instr(username_key, ?) > 0', [Str::lower($search)]))
             ->when($status !== '', fn ($query) => $query->where('suspended', $status === 'frozen'))
             ->orderBy('username_key')->paginate(20, ['id', 'username', 'role', 'suspended'])->withQueryString();
 
         return view('admin.accounts', compact('accounts', 'search', 'status'));
+    }
+
+    public function creditWallet(Request $request, int $account)
+    {
+        $data = $request->validate([
+            'amount' => ['bail', 'required', 'regex:/^[0-9]+$/D', 'integer', 'min:1'],
+            'grant_id' => 'required|uuid',
+        ]);
+        $amount = (int) $data['amount'];
+        $reference = 'admin-credit-'.$request->user()->id.'-'.Str::lower($data['grant_id']);
+
+        $username = DB::transaction(function () use ($account, $amount, $reference) {
+            $target = User::lockForUpdate()->findOrFail($account);
+            $wallet = $target->wallet()->lockForUpdate()->firstOrFail();
+            $existing = $wallet->transactions()->where('reference', $reference)->first();
+
+            if ($existing) {
+                if ((int) $existing->amount !== $amount) {
+                    throw ValidationException::withMessages(['amount' => 'This form already credited a different amount. Reload the account page to make another grant.']);
+                }
+
+                return $target->username;
+            }
+
+            if (BigInteger::of($wallet->balance)->plus($amount)->isGreaterThan(PHP_INT_MAX)) {
+                throw ValidationException::withMessages(['amount' => 'This grant would exceed the maximum wallet balance.']);
+            }
+
+            $wallet->increment('balance', $amount);
+            $wallet->transactions()->create(['reference' => $reference, 'amount' => $amount]);
+
+            return $target->username;
+        }, 3);
+
+        return back()->with('status', 'Credited '.Wallet::formatBerries($amount).' berries to '.$username.'.');
     }
 
     public function update(Request $request, int $account)

@@ -7,6 +7,7 @@ use App\Models\PredictionEntry;
 use App\Models\User;
 use App\Services\PublicCatalog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class BrowseController
 {
@@ -16,13 +17,17 @@ class BrowseController
     {
         $open = $this->catalog->entries('predictions')->whereHas('market', fn ($m) => $m->where('state', 'open')->where('closes_at', '>', now()));
 
+        $stats = [
+            'Published theories' => $this->catalog->entries('theories')->count(),
+            'Active predictions' => (clone $open)->count(),
+        ];
+        if (Gate::allows('administer')) {
+            $stats['Community pirates'] = $this->catalog->rankings()->count();
+        }
+        $stats['Mysteries explored'] = $this->catalog->entries('mysteries')->count();
+
         return view('home', [
-            'stats' => [
-                'Published theories' => $this->catalog->entries('theories')->count(),
-                'Active predictions' => (clone $open)->count(),
-                'Community pirates' => $this->catalog->rankings()->count(),
-                'Mysteries explored' => $this->catalog->entries('mysteries')->count(),
-            ],
+            'stats' => $stats,
             'predictions' => $open->cards()->addSelect(['participation' => PredictionEntry::selectRaw('count(*)')->join('markets', 'markets.id', '=', 'prediction_entries.market_id')->whereColumn('markets.entry_id', 'entries.id')])->orderByDesc('participation')->latest('published_at')->limit(3)->get(),
             'theories' => $this->catalog->entries('theories')->cards()->topVoted()->latest('published_at')->limit(3)->get(),
             'pirates' => $this->catalog->rankings()->limit(5)->get(),

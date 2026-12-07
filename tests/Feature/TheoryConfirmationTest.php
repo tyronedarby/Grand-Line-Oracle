@@ -35,16 +35,20 @@ class TheoryConfirmationTest extends TestCase
         $admin->forceFill(['role' => 'administrator'])->save();
         $theory = $this->theory($author, ['status' => 'Partially Confirmed']);
         $target = route('admin.theories.confirm', $theory);
+        $review = route('admin.theories');
+        $this->get($review)->assertRedirect('/login');
         $this->get($theory->url())->assertDontSee($target);
         $this->post($target)->assertRedirect('/login');
-        $this->actingAs($author)->post($target)->assertForbidden();
+        $this->actingAs($author)->get($review)->assertForbidden();
+        $this->post($target)->assertForbidden();
         $this->assertSame('Partially Confirmed', $theory->fresh()->status);
 
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee($target)->assertSeeText($theory->title);
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee($review)->assertDontSee($target);
+        $this->get($review)->assertOk()->assertSee($target)->assertSeeText($theory->title);
         $this->get($theory->url())->assertSee($target);
-        $this->from('/admin')->post($target)->assertRedirect('/admin');
+        $this->from($review)->post($target)->assertRedirect($review);
         $this->post($target)->assertSessionHas('status', 'This theory was already confirmed.');
-        $this->get('/admin')->assertDontSee($target);
+        $this->get($review)->assertDontSee($target)->assertSeeText('No member theories are awaiting confirmation.');
         $this->get($theory->url())->assertSeeText('Confirmed')->assertDontSee($target);
         $this->assertSame('Confirmed', $theory->fresh()->status);
         $this->assertEquals(3250, $author->fresh()->bounty);
@@ -63,7 +67,7 @@ class TheoryConfirmationTest extends TestCase
         foreach ([['section' => 'mysteries'], ['author_id' => null], ['published_at' => now()->addDay()], ['is_public' => false], ['status' => 'Debunked']] as $fields) {
             $entry = $this->theory($author, $fields);
             $url = route('admin.theories.confirm', $entry);
-            $this->get('/admin')->assertDontSee($url);
+            $this->get(route('admin.theories'))->assertOk()->assertDontSee($url);
             $this->post($url)->assertStatus(isset($fields['status']) ? 409 : 404);
         }
         $this->assertDatabaseCount('theory_confirmations', 0);

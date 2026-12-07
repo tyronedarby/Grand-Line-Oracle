@@ -35,6 +35,18 @@ class FoundationTest extends TestCase
         }
     }
 
+    public function test_only_admins_see_the_community_pirate_count_on_the_home_page(): void
+    {
+        $this->get('/')->assertOk()->assertDontSeeText('Community pirates');
+        $user = app(RegisterAccount::class)->create($this->credentials());
+        $this->actingAs($user)->get('/')->assertOk()->assertDontSeeText('Community pirates');
+        $user->forceFill(['role' => 'moderator'])->save();
+        $this->get('/')->assertOk()->assertDontSeeText('Community pirates');
+        $user->forceFill(['role' => 'administrator'])->save();
+        $this->get('/')->assertOk()->assertSeeText('Community pirates')
+            ->assertViewHas('stats', fn ($stats) => $stats['Community pirates'] === 1);
+    }
+
     public function test_guests_cannot_read_private_data_or_write(): void
     {
         foreach (['/wallet', '/bookmarks', '/admin', '/notifications', '/settings', '/dashboard', '/theories/create'] as $url) {
@@ -81,7 +93,10 @@ class FoundationTest extends TestCase
             $this->post('/logout')->assertRedirect('/');
         }
         $user->wallet()->update(['balance' => 12345]);
-        $this->get(route('profile', $user))->assertOk()->assertSee('WANTED')->assertDontSee($user->email)->assertDontSee('12,345');
+        $profile = route('profile', $user);
+        $this->get($profile)->assertOk()->assertSee('WANTED')
+            ->assertSee($profile.'#wanted-poster')->assertSee('property="og:title"', false)
+            ->assertSeeText('Download PNG')->assertDontSee($user->email)->assertDontSee('12,345');
         $this->postJson('/login', ['identity' => 'Sea_Captain', 'password' => 'incorrect'])->assertUnprocessable();
     }
 

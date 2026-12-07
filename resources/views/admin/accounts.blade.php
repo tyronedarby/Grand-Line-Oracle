@@ -22,6 +22,19 @@
                     {{ $account->suspended ? 'Unfreeze account' : 'Freeze account' }}
                 </button>
             </form>
+            @if($account->wallet)
+                <details>
+                    <summary>Give berries</summary>
+                    <p>Wallet balance · {{ \App\Models\Wallet::formatBerries($account->wallet->balance) }} berries</p>
+                    <form class="fields" method="post" action="{{ route('admin.accounts.credit', $account) }}">
+                        @csrf
+                        <input type="hidden" name="grant_id" value="{{ \Illuminate\Support\Str::uuid() }}">
+                        <label for="berries-{{ $account->id }}">Berries to give {{ $account->username }}</label>
+                        <input id="berries-{{ $account->id }}" name="amount" inputmode="numeric" pattern="[0-9]+" maxlength="19" required>
+                        <button type="submit" class="gold">Credit wallet</button>
+                    </form>
+                </details>
+            @endif
         </article>
     @empty
         <p class="card empty">No accounts match your search.</p>
