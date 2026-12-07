@@ -117,3 +117,26 @@ footer a{text-decoration:underline;margin-right:9px}.account-name{max-width:16ch
     .hero-archive a + a { border-left: 0; border-top: 1px solid #ffffff24; padding-left: 0; }
     .hero-archive a:first-child { padding-right: 0; }
 }
+
+/* Guest participation and registration */
+#auth { width: min(92vw, 520px); max-height: 90vh; overflow-y: auto; }
+#auth .auth-prompt h2, #auth .auth-register-heading h2, .account-form .auth-register-heading h2 {
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 25px;
+    margin: 8px 0;
+}
+.auth-prompt { text-align: center; }
+.auth-prompt p, .auth-register-heading p { color: var(--muted); line-height: 1.5; }
+.auth-prompt ul { padding: 0; margin: 22px 0; list-style: none; text-align: left; }
+.auth-prompt li { position: relative; padding-left: 26px; margin: 18px 0; }
+.auth-prompt li::before { content: '✓'; position: absolute; left: 0; color: var(--gold); border: 1px solid var(--gold); border-radius: 50%; width: 15px; height: 15px; font-size: 11px; line-height: 14px; text-align: center; }
+.auth-wordmark { color: var(--gold); font-size: 20px; font-weight: 700; }
+.auth-register input { min-height: 48px; }
+.auth-reward { display: flex; align-items: flex-start; gap: 12px; padding: 15px; margin-top: 12px; border-radius: 12px; background: var(--panel2); line-height: 1.5; }
+.auth-reward > span, .auth-reward strong { color: var(--gold); }
+.auth-reward > span { font-size: 24px; font-weight: 700; line-height: 1; }
+.auth-terms { font-size: 13px; }
+.auth-terms a { text-decoration: underline; }
+#auth .auth-prompt .button, #auth .auth-register button[type=submit] { padding: 16px; }
+.auth-switch { text-align: center; }
+.auth-guest { display: block; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }

@@ -44,11 +44,12 @@
 </main>
 @guest
 <dialog id="auth" aria-label="Account access"><button type="button" class="close icon" data-dismiss aria-label="Close">×</button>
-    <div data-panel="prompt" class="center"><span class="compass">✥</span><h2>Join the Adventure</h2>
-        <p>Create a free account to publish theories, make predictions, earn berries and build your pirate bounty.</p>
-        <x-auth-link mode="register" class="button gold full">Create free account</x-auth-link>
-        <x-auth-link mode="login" class="button outline full">Log in</x-auth-link>
-        <button class="link full" data-dismiss>Continue browsing</button>
+    <div data-panel="prompt" class="auth-prompt"><h2>Ready to become a legend?</h2>
+        <p>Join the Grand Line community to participate in predictions, share your theories, and build your bounty.</p>
+        <ul><li>Receive 10,000 free virtual berries</li><li>Publish your own theories</li><li>Compete on global leaderboards</li><li>Create your own wanted poster</li></ul>
+        <x-auth-link mode="register" class="button gold full">Create Free Account</x-auth-link>
+        <x-auth-link mode="login" class="button outline full">Log In</x-auth-link>
+        <button type="button" class="link full auth-guest" data-dismiss>Maybe later — continue browsing</button>
     </div>
     @foreach(['login','register'] as $authMode)
         <div data-panel="{{ $authMode }}" hidden><x-auth-form :mode="$authMode" prefix="modal-" /></div>
