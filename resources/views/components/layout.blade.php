@@ -37,7 +37,7 @@
         <div class="notice" role="alert">@foreach($errors->all() as $message)<p>{{ $message }}</p>@endforeach</div>
     @endif
     {{ $slot }}
-    <footer>Grand Line Oracle · Unofficial fan project. Berries have no monetary value.
+    <footer>&copy; 2026 Grand Line Oracle · Unofficial fan project. Berries have no monetary value.
         <div>@foreach(['terms'=>'Terms','privacy'=>'Privacy','guidelines'=>'Community guidelines','contact'=>'Contact'] as $page=>$label)
             <a href="{{ route('policy',$page) }}">{{ $label }}</a>
         @endforeach · <a href="{{ route('preferences') }}">Spoiler preferences</a></div>
